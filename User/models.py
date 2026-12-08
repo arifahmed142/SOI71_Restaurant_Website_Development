@@ -44,3 +44,6 @@ class Customer(Profile):
 class Rider(Profile):
     address = models.TextField(max_length=200, blank=True, null=True)
     photo = models.ImageField(upload_to='Profile/Rider', blank=True, null=True)
+
+class Manager(Profile):
+    is_staff = True

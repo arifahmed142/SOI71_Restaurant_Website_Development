@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout, authenticate
-from .models import Customer, Rider
+from .models import Customer, Rider, Manager
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 # Create your views here.
@@ -132,7 +132,66 @@ def RiderLogin(request):
 
     return render(request, 'Rider_login.html')
 
-                                    ## For Both Rider and Customer
+                            ##Manager Function
+
+def ManagerRegister(request):
+    if request.method == "POST":
+        name = request.POST.get('name')
+        email = request.POST.get('email').strip().lower()
+        phone = request.POST.get('phone').strip()
+        password = request.POST.get('password')
+        confirm_password = request.POST.get('confirm_password')
+
+        if not password and not confirm_password:
+            return render(request, '', {'error':'Password was Empty!'})
+        
+        if password != confirm_password:
+            return render(request, '', {'error':'Password did not match'})
+
+        if not phone and not email and not name:
+            return render(request, '', {'error':'Empty field!'})
+
+        if Manager.objects.filter(phone = phone).exists():
+            return render(request, 'Rider_register.html', {'error':'Phone number exists!'})
+
+        if Manager.objects.filter(email = email).exists():
+            return render(request, 'Rider_register.html', {'error':'Email exists!'})
+
+        if name and phone and email:
+            Manager.objects.create_superuser(
+                name = name,
+                email = email,
+                phone = phone,
+                password = password
+            )
+            return render(request, '', {'messege':'Manager Account Created Successfully.'})
+        
+    return render(request, '')
+
+
+def ManagerLogin(request):
+    if request.method == "POST":
+        email = request.POST.get('email')
+        password = request.POST.get('password')
+        user = authenticate(
+            request,
+            email = email,
+            password = password
+        )
+        if hasattr(user, 'Manager'):
+            user = user.Manager
+            if user is not None:
+                login(request, user)
+                return redirect('Home')
+            return render(request, 'Rider_login.html', {'error':'Manager account not Found!'})
+        else:
+            return render(request, 'Rider_login.html', {'error':'Manager account not Found!'})
+
+    return render(request,'')
+
+
+
+                                    ## For Manager, Rider and Customer
 
 @login_required
 def CommonLogout(request):
