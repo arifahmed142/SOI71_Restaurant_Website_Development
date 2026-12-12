@@ -1,0 +1,444 @@
+
+{% extends "resource/base.html" %}
+
+{% block title %}{{ food.name }} | Food Details{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen bg-gray-50 py-12 px-4">
+
+    <div class="max-w-5xl mx-auto">
+
+        <!-- Breadcrumb -->
+        <div class="mb-6 text-sm text-gray-500">
+            <a href="{% url 'Home' %}" class="hover:text-orange-500">Home</a>
+            <span class="mx-2">/</span>
+            <span class="text-gray-800">{{ food.name }}</span>
+        </div>
+
+        <!-- Food Details Card -->
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+
+            <div class="grid grid-cols-1 md:grid-cols-2">
+
+                <!-- Food Image -->
+                <div class="relative bg-gray-100 min-h-[300px]">
+
+                    {% if food.photo %}
+                    <img
+                        id="foodImage"
+                        src="{{ food.photo.url }}"
+                        alt="{{ food.name }}"
+                        class="w-full h-full min-h-[300px] max-h-[500px] object-cover">
+                    {% else %}
+                    <div id="foodImagePlaceholder"
+                        class="w-full h-full min-h-[300px] flex items-center justify-center text-gray-400">
+                        No Food Image Available
+                    </div>
+
+                    <img
+                        id="foodImage"
+                        src=""
+                        alt="{{ food.name }}"
+                        class="hidden w-full h-full min-h-[300px] max-h-[500px] object-cover">
+                    {% endif %}
+
+                    {% if food.discount > 0 %}
+                    <div class="absolute top-5 left-5 bg-red-500 text-white px-4 py-2 rounded-lg font-semibold">
+                        {{ food.discount }}% OFF
+                    </div>
+                    {% endif %}
+
+                </div>
+
+                <!-- Food Information -->
+                <div class="p-6 md:p-10 flex flex-col justify-center">
+
+                    <p class="text-orange-500 font-semibold text-sm uppercase tracking-wider mb-3">
+                        {{ food.category.title }}
+                    </p>
+
+                    <h1 id="foodName"
+                        class="text-3xl md:text-4xl font-bold text-gray-900 mb-5">
+                        {{ food.name }}
+                    </h1>
+
+                    <!-- Price -->
+                    
+                    <div class="flex items-center gap-3 mb-5">
+
+                        {% if food.discount > 0 %}
+
+                            <span class="text-2xl font-bold text-orange-500">
+                                ৳{% widthratio food.price 100|add:food.discount 100 %}
+                            </span>
+
+                            <span class="text-lg text-gray-400 line-through">
+                                ৳{{  food.price|floatformat:2 }}
+                            </span>
+
+                            <span class="rounded-md bg-orange-100 px-2 py-1 text-sm font-semibold text-orange-600">
+                                {{ food.discount }}% OFF
+                            </span>
+
+                        {% else %}
+
+                            <span class="text-2xl font-bold text-gray-900">
+                                ৳{{ food.price|floatformat:2 }}
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Availability -->
+                    <div class="mb-8">
+
+                        {% if food.availibility %}
+                        <span class="inline-block bg-green-50 text-green-700 border border-green-200 px-4 py-2 rounded-full text-sm font-medium">
+                            Available
+                        </span>
+                        {% else %}
+                        <span class="inline-block bg-red-50 text-red-700 border border-red-200 px-4 py-2 rounded-full text-sm font-medium">
+                            Currently Unavailable
+                        </span>
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Food Information -->
+                    <div class="border-t border-gray-200 pt-6">
+
+                        <div class="flex justify-between py-2 text-sm">
+                            <span class="text-gray-500">Category</span>
+                            <span class="font-medium text-gray-800">{{ food.category.title }}</span>
+                        </div>
+
+                        <div class="flex justify-between py-2 text-sm">
+                            <span class="text-gray-500">Discount</span>
+                            <span class="font-medium text-gray-800">{{ food.discount }}%</span>
+                        </div>
+
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-7 flex flex-row gap-3">
+
+                        {% if user.is_authenticated and request.user.customer %}
+
+                            {% if food.availibility %}
+
+                            <form method="POST" action="{% url 'AddCart' food.id %}" class="flex-1">
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                    class="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-lg transition">
+                                    Add to Cart
+                                </button>
+                            </form>
+
+                            {% else %}
+
+                            <button disabled
+                                class="flex-1 bg-gray-300 text-gray-500 font-semibold py-3 rounded-lg cursor-not-allowed">
+                                Unavailable
+                            </button>
+
+                            {% endif %}
+
+                        {% endif %}
+
+
+                        {% if request.user.manager %}
+
+                        <button
+                            type="button"
+                            id="editButton"
+                            class="flex-1 bg-gray-900 hover:bg-gray-800 text-white font-semibold py-3 rounded-lg transition">
+                            Edit Food
+                        </button>
+
+                        {% endif %}
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+            <!-- Edit Food Section -->
+            {% if is_manager %}
+
+            <div id="editSection" class="hidden border-t border-gray-200 bg-gray-50 p-6 md:p-10">
+
+                <h2 class="text-xl font-bold text-gray-900 mb-6">
+                    Edit Food Information
+                </h2>
+
+                <div id="messageBox" class="hidden rounded-lg p-3 mb-5 text-sm"></div>
+
+                <form
+                    id="editFoodForm"
+                    method="POST"
+                    enctype="multipart/form-data"
+                    action="{% url 'UpdateFoodDetails' food.id %}">
+
+                    {% csrf_token %}
+
+                    <!-- Food Name -->
+                    <div class="mb-5">
+
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Food Name
+                        </label>
+
+                        <input
+                            type="text"
+                            name="name"
+                            id="editFoodName"
+                            value="{{ food.name }}"
+                            maxlength="20"
+                            required
+                            class="w-full bg-white text-gray-600 border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+
+                    </div>
+
+                    <div class="mb-5">
+
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Food Discount
+                        </label>
+
+                        <input
+                            type="text"
+                            name="discount"
+                            id="editFoodName"
+                            value="{{ food.discount }}"
+                            maxlength="20"
+                            required
+                            class="w-full bg-white text-gray-600 border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+
+                    </div>
+
+                    <!-- Food Photo -->
+                    <div class="mb-6">
+
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Change Food Photo
+                        </label>
+
+                        <input
+                            type="file"
+                            name="photo"
+                            id="editFoodPhoto"
+                            accept="image/*"
+                            class="w-full text-gray-600 bg-white border border-gray-300 rounded-lg px-4 py-3 text-sm">
+
+                        <p class="text-xs text-gray-400 mt-2">
+                            Leave empty to keep the current photo.
+                        </p>
+
+                    </div>
+
+                    <!-- Edit Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-3">
+
+                        <button
+                            type="submit"
+                            id="saveButton"
+                            class="bg-orange-500 hover:bg-orange-600 text-white font-semibold px-7 py-3 rounded-lg transition">
+                            Save Changes
+                        </button>
+
+                        <button
+                            type="button"
+                            id="cancelButton"
+                            class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-7 py-3 rounded-lg transition">
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- JavaScript -->
+{% if is_manager %}
+
+<script>
+
+    const editButton = document.getElementById('editButton');
+    const editSection = document.getElementById('editSection');
+
+    const cancelButton = document.getElementById('cancelButton');
+    const editFoodForm = document.getElementById('editFoodForm');
+
+    const editFoodName = document.getElementById('editFoodName');
+    const editFoodPhoto = document.getElementById('editFoodPhoto');
+
+    const foodName = document.getElementById('foodName');
+    const foodImage = document.getElementById('foodImage');
+
+    const messageBox = document.getElementById('messageBox');
+    const saveButton = document.getElementById('saveButton');
+
+    const originalPhoto = foodImage.src;
+
+    // Open edit section
+    editButton.addEventListener('click', function () {
+
+        editSection.classList.remove('hidden');
+        editButton.classList.add('hidden');
+
+    });
+
+    // Live image preview
+    editFoodPhoto.addEventListener('change', function () {
+
+        const file = this.files[0];
+
+        if (file) {
+
+            if (!file.type.startsWith('image/')) {
+                showMessage('Please select a valid image file.', false);
+                this.value = '';
+                return;
+            }
+
+            foodImage.src = URL.createObjectURL(file);
+            foodImage.classList.remove('hidden');
+
+            const placeholder = document.getElementById('foodImagePlaceholder');
+
+            if (placeholder) {
+                placeholder.classList.add('hidden');
+            }
+
+        }
+
+    });
+
+    // Cancel editing
+    cancelButton.addEventListener('click', function () {
+
+        editFoodForm.reset();
+
+        foodImage.src = originalPhoto;
+
+        editSection.classList.add('hidden');
+        editButton.classList.remove('hidden');
+
+        messageBox.classList.add('hidden');
+
+        const placeholder = document.getElementById('foodImagePlaceholder');
+
+        if (placeholder && !originalPhoto) {
+            placeholder.classList.remove('hidden');
+            foodImage.classList.add('hidden');
+        }
+
+    });
+
+    // Submit using AJAX
+    editFoodForm.addEventListener('submit', async function (event) {
+
+        event.preventDefault();
+
+        const formData = new FormData(editFoodForm);
+
+        saveButton.disabled = true;
+        saveButton.textContent = 'Saving...';
+
+        try {
+
+            const response = await fetch(editFoodForm.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+
+                foodName.textContent = data.name;
+                editFoodName.value = data.name;
+
+                if (data.photo_url) {
+                    foodImage.src = data.photo_url;
+                    foodImage.classList.remove('hidden');
+
+                    const placeholder = document.getElementById('foodImagePlaceholder');
+
+                    if (placeholder) {
+                        placeholder.classList.add('hidden');
+                    }
+                }
+
+                showMessage(data.message, true);
+
+                setTimeout(function () {
+
+                    editSection.classList.add('hidden');
+                    editButton.classList.remove('hidden');
+                    messageBox.classList.add('hidden');
+
+                    editFoodPhoto.value = '';
+
+                }, 1200);
+
+            } else {
+
+                showMessage(data.message || 'Unable to update food.', false);
+
+            }
+
+        } catch (error) {
+
+            showMessage('Something went wrong. Please try again.', false);
+
+        }
+
+        saveButton.disabled = false;
+        saveButton.textContent = 'Save Changes';
+
+    });
+
+    // Display messages
+    function showMessage(message, success) {
+
+        messageBox.textContent = message;
+
+        messageBox.classList.remove('hidden');
+
+        messageBox.classList.toggle('bg-green-50', success);
+        messageBox.classList.toggle('text-green-700', success);
+        messageBox.classList.toggle('border-green-200', success);
+
+        messageBox.classList.toggle('bg-red-50', !success);
+        messageBox.classList.toggle('text-red-700', !success);
+        messageBox.classList.toggle('border-red-200', !success);
+
+        messageBox.classList.add('border');
+
+    }
+
+</script>
+
+{% endif %}
+
+{% endblock %}

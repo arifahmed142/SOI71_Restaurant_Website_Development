@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rider Profile | SOI71</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-50 text-gray-800 min-h-screen">
+
+    <nav class="bg-white border-b border-gray-200 px-8 py-4 flex justify-between items-center shadow-sm">
+        <a href="{% url 'Home' %}" class="text-3xl font-bold text-gray-900">SOI71</a>
+
+        <a href="{% url 'CommonLogout' %}" class="bg-red-500 hover:bg-red-600 text-white px-5 py-2 rounded-lg transition">
+            Logout
+        </a>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-5 py-12">
+
+        <div class="mb-10">
+            <p class="text-orange-600 font-semibold tracking-wide">RIDER DASHBOARD</p>
+            <h1 class="text-3xl font-bold mt-2 text-gray-900">Rider Profile</h1>
+            <p class="text-gray-500 mt-2">Manage your delivery account and personal information.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-8 text-center shadow-sm">
+
+                {% if rider.photo %}
+                    <img src="{{ rider.photo.url }}" class="w-32 h-32 rounded-full object-cover mx-auto border-4 border-orange-200">
+                {% else %}
+                    <div class="w-32 h-32 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-5xl font-bold mx-auto">
+                        {{ rider.name|first|upper }}
+                    </div>
+                {% endif %}
+
+                <h2 class="text-2xl font-bold mt-5 text-gray-900">{{ rider.name }}</h2>
+                <p class="text-orange-600 text-sm mt-2">Delivery Rider</p>
+
+                <div class="mt-6 border-t border-gray-200 pt-5">
+                    <p class="text-gray-500 text-xs uppercase tracking-wide">Account Type</p>
+                    <p class="font-semibold mt-1 text-gray-800">Rider</p>
+                </div>
+
+            </div>
+
+            <div class="md:col-span-2 bg-white border border-gray-200 rounded-2xl p-8 shadow-sm">
+
+                <h2 class="text-xl font-bold mb-7 text-gray-900">Personal Information</h2>
+
+                <div class="grid sm:grid-cols-2 gap-7">
+
+                    <div>
+                        <p class="text-gray-500 text-sm">Full Name</p>
+                        <p class="font-medium mt-2 text-gray-900">{{ rider.name }}</p>
+                    </div>
+
+                    <div>
+                        <p class="text-gray-500 text-sm">Email Address</p>
+                        <p class="font-medium mt-2 break-all text-gray-900">{{ rider.email }}</p>
+                    </div>
+
+                    <div>
+                        <p class="text-gray-500 text-sm">Phone Number</p>
+                        <p class="font-medium mt-2 text-gray-900">{{ rider.phone }}</p>
+                    </div>
+
+                    <div>
+                        <p class="text-gray-500 text-sm">Account Status</p>
+                        <p class="text-green-600 font-medium mt-2">Active</p>
+                    </div>
+
+                    <div class="text-sm">
+                        <p class="text-gray-500 text-sm">Current Address</p>
+                        <p class="font-medium mt-2 text-gray-900">{{ rider.address|default:"Not provided" }}</p>
+                    </div>
+
+                    <div class="text-sm">
+                        <p class="text-gray-500 text-sm">Working Area</p>
+                        <p class="font-medium mt-2 text-gray-900">{{ rider.working_area|default:"Not provided" }}</p>
+                    </div>
+
+                </div>
+
+                <div class="mt-10 pt-6 border-t border-gray-200 flex flex-wrap gap-4">
+
+                    <a href="{% url 'EditProfile' %}" class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-lg transition">
+                        Edit Profile
+                    </a>
+
+                    <a href="#" class="border border-gray-300 text-gray-700 hover:bg-gray-100 px-6 py-3 rounded-lg transition">
+                        My Deliveries
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

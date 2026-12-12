@@ -1,0 +1,44 @@
+{% extends "resource/base.html" %}
+{% load static %}
+{% block title %}SOI71 - Restaurant Food Service{% endblock title %}
+
+{% block content %}
+<section class="relative">
+    <img src="{% static 'Menu/img/bg.png' %}" alt="Background" class="object-cover w-full h-[600px]">
+    <div class="absolute inset-0 bg-black/75 duration-200"></div>
+    <div class="absolute inset-0">
+        <p class="text-[60px] font-bold text-white pt-40 ps-30">Explore Recipes</p>
+        <p class="text-[60px] font-bold text-white ps-40">Enrich Your Taste</p>
+    </div>
+</section>
+<section>
+    {% for category in cats %}
+    <div>
+        <div class="flex px-[8%] gap-4 pt-50 items-center">
+            <p class="text-[60px] font-bold">{{category.title}}</p>
+            <a href="" class="hover:text-blue-700 text-[20px]">See More -></a>
+        </div>
+        <div class="flex w-[100%] mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-y-8 px-[5%]">
+            {% for food in foods|slice:":7" %}
+                <a href="{% url 'FoodDetails' food.id %}">
+                {% if food.category == category %}
+                    <div class="flex justify-center">
+                        <div class="bg-gray-100 h-[320px] w-[250px] rounded-xl  shadow-lg">
+                            <img src="{{food.photo.url}}" alt="Food" class="rounded-xl border-0 h-[250px] w-[250px]">
+                            <div class="ps-2 pt-2">
+                                <p class="text-[20px] font-bold text-gray-500">{{food.name}}</p>
+                                <p class="text-[15px] font-bold text-gray-500">Price: {{food.price}}tk</p>
+                            </div>
+                        </div>
+                    </div>
+                
+                {% else %}
+                    <div>No Dish Available</div>
+                {% endif %}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</section>
+{% endblock content %}

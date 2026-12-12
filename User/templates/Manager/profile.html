@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Profile | SOI71</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-50 text-gray-800 min-h-screen">
+
+    <nav class="bg-white border-b border-gray-200 px-8 py-4 flex justify-between items-center shadow-sm">
+        <a href="{% url 'Home' %}" class="text-3xl font-bold text-gray-900">SOI71</a>
+
+        <a href="{% url 'CommonLogout' %}" class="bg-red-500 hover:bg-red-600 text-white px-5 py-2 rounded-lg transition">
+            Logout
+        </a>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-5 py-12">
+
+        <div class="mb-10">
+            <p class="text-purple-600 font-semibold tracking-wide">ADMINISTRATION</p>
+            <h1 class="text-3xl font-bold mt-2 text-gray-900">Manager Profile</h1>
+            <p class="text-gray-500 mt-2">Management account information and administration access.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-8 text-center shadow-sm">
+
+                <div class="w-32 h-32 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-5xl font-bold mx-auto border-4 border-purple-200">
+                    {{ manager.name|first|upper }}
+                </div>
+
+                <h2 class="text-2xl font-bold mt-5 text-gray-900">{{ manager.name }}</h2>
+
+                <p class="text-purple-600 text-sm mt-2">Manager</p>
+
+                <div class="mt-6 border-t border-gray-200 pt-5">
+                    <p class="text-gray-500 text-xs uppercase tracking-wide">Account Type</p>
+                    <p class="font-semibold mt-1 text-gray-800">Administrator</p>
+                </div>
+
+            </div>
+
+            <div class="md:col-span-2 bg-white border border-gray-200 rounded-2xl p-8 shadow-sm">
+
+                <h2 class="text-xl font-bold mb-7 text-gray-900">Management Information</h2>
+
+                <div class="grid sm:grid-cols-2 gap-7">
+
+                    <div>
+                        <p class="text-gray-500 text-sm">Full Name</p>
+                        <p class="font-medium mt-2 text-gray-900">{{ manager.name }}</p>
+                    </div>
+
+                    <div>
+                        <p class="text-gray-500 text-sm">Email Address</p>
+                        <p class="font-medium mt-2 break-all text-gray-900">{{ manager.email }}</p>
+                    </div>
+
+                    <div>
+                        <p class="text-gray-500 text-sm">Phone Number</p>
+                        <p class="font-medium mt-2 text-gray-900">{{ manager.phone }}</p>
+                    </div>
+
+                    <div>
+                        <p class="text-gray-500 text-sm">Staff Status</p>
+                        <p class="text-green-600 font-medium mt-2">
+                            {% if manager.is_staff %}Authorized{% else %}Not Authorized{% endif %}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="text-gray-500 text-sm">Superuser Status</p>
+                        <p class="text-purple-600 font-medium mt-2">
+                            {% if manager.is_superuser %}Superuser{% else %}Standard User{% endif %}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="text-gray-500 text-sm">Account Status</p>
+                        <p class="text-green-600 font-medium mt-2">
+                            {% if manager.is_active %}Active{% else %}Inactive{% endif %}
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="mt-10 pt-6 border-t border-gray-200 flex flex-wrap gap-4">
+
+                    <a href="{% url 'EditProfile' %}" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg transition">
+                        Edit Profile
+                    </a>
+
+                    <a href="{% url 'ManagerDashboard' %}" class="border border-gray-300 text-gray-700 hover:bg-gray-100 px-6 py-3 rounded-lg transition">
+                        Admin Dashboard
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

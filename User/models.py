@@ -40,10 +40,13 @@ class Customer(Profile):
     area = models.CharField(max_length=20, blank=True, null=True)
     address = models.TextField(max_length=200, blank=True, null=True)
     photo = models.ImageField(upload_to='Profile/Customer', blank=True, null=True)
+    is_staff = False
 
 class Rider(Profile):
     address = models.TextField(max_length=200, blank=True, null=True)
     photo = models.ImageField(upload_to='Profile/Rider', blank=True, null=True)
+    working_area = models.CharField(max_length=15, blank=True, null=True)
+    is_staff = True
 
 class Manager(Profile):
-    is_staff = True
+    pass

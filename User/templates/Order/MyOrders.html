@@ -1,0 +1,473 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | SOI71</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-gray-50 text-gray-800">
+
+    <!-- Navbar -->
+    <nav class="flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4 shadow-sm">
+        <a href="{% url 'Home' %}" class="text-3xl font-bold text-gray-900">
+            SOI71
+        </a>
+
+        <a href="{% url 'Home' %}"
+           class="rounded-lg border border-gray-300 px-5 py-2 transition hover:bg-gray-100">
+            Back to Home
+        </a>
+    </nav>
+
+    <main class="mx-auto max-w-7xl px-5 py-10">
+
+        <!-- Heading -->
+        <div class="mb-8">
+            <p class="font-semibold tracking-wide text-blue-600">
+                CUSTOMER DASHBOARD
+            </p>
+
+            <h1 class="mt-2 text-3xl font-bold text-gray-900">
+                My Orders
+            </h1>
+
+            <p class="mt-2 text-gray-500">
+                Track your orders and view your order details.
+            </p>
+        </div>
+
+        <!-- Search -->
+        <div class="mb-7">
+            <input
+                type="text"
+                id="orderSearch"
+                placeholder="Search by order ID or food name..."
+                class="w-full rounded-xl border border-gray-300 bg-white px-5 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            >
+        </div>
+
+        <!-- Mobile Category Buttons -->
+        <div class="mb-6 flex gap-2 overflow-x-auto pb-2 lg:hidden">
+
+            <button onclick="showCategory('pending')"
+                class="category-button whitespace-nowrap rounded-lg bg-yellow-100 px-4 py-2 text-sm font-semibold text-yellow-800">
+                Pending Orders
+            </button>
+
+            <button onclick="showCategory('accepted')"
+                class="category-button whitespace-nowrap rounded-lg bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-800">
+                Accepted Orders
+            </button>
+
+            <button onclick="showCategory('delivered')"
+                class="category-button whitespace-nowrap rounded-lg bg-green-100 px-4 py-2 text-sm font-semibold text-green-800">
+                Delivered Orders
+            </button>
+
+        </div>
+
+        <!-- Three Columns -->
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+
+            <!-- Pending Orders -->
+            <section id="pending" class="order-category min-w-0">
+
+                <div class="mb-5 flex items-center justify-between rounded-xl bg-yellow-100 px-4 py-4">
+                    <h2 class="font-bold text-yellow-900">
+                        Pending Orders
+                    </h2>
+
+                    <span class="rounded-full bg-yellow-200 px-3 py-1 text-sm font-semibold text-yellow-900">
+                        {{ pending_orders|length }}
+                    </span>
+                </div>
+
+                <div class="space-y-5">
+
+                    {% for data in pending_orders %}
+
+                        <article class="order-card overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
+                            data-search="ORD{{ data.order.id|stringformat:'04d' }} {% for item in data.items %}{{ item.food.name }} {% endfor %}">
+
+                            <div class="border-b border-gray-100 p-4">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h3 class="font-bold text-gray-900">
+                                        {{ data.order.code }}
+                                    </h3>
+
+                                    <span class="rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-800">
+                                        {{ data.order.status }}
+                                    </span>
+                                </div>
+
+                                <p class="mt-2 text-sm text-gray-500">
+                                    Delivery: {{ data.order.delivery }}
+                                </p>
+                            </div>
+
+                            <div class="space-y-4 p-4">
+
+                                {% for item in data.items %}
+
+                                    <div class="flex gap-3">
+
+                                        {% if item.food.photo %}
+                                            <img src="{{ item.food.photo.url }}"
+                                                alt="{{ item.food.name }}"
+                                                class="h-20 w-20 rounded-lg object-cover">
+                                        {% else %}
+                                            <div class="flex h-20 w-20 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-400">
+                                                No Image
+                                            </div>
+                                        {% endif %}
+
+                                        <div class="min-w-0 flex-1">
+                                            <h4 class="font-semibold text-gray-800">
+                                                {{ item.food.name }}
+                                            </h4>
+
+                                            <p class="mt-1 text-sm text-gray-500">
+                                                Quantity: {{ item.quantity }}
+                                            </p>
+
+                                            <p class="mt-1 font-semibold text-gray-800">
+                                                ৳{{ item.item_total|floatformat:2 }}
+                                            </p>
+                                        </div>
+
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                            <div class="border-t border-gray-100 bg-gray-50 p-4">
+                                <div class="flex justify-between">
+                                    <span class="font-semibold text-gray-600">
+                                        Total Amount
+                                    </span>
+
+                                    <span class="font-bold text-gray-900">
+                                        ৳{{ data.grand_total|floatformat:2 }}
+                                    </span>
+                                </div>
+                            </div>
+
+                        </article>
+
+                    {% empty %}
+
+                        <div class="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center">
+                            <p class="font-semibold text-gray-700">
+                                No Pending Orders
+                            </p>
+                            <p class="mt-2 text-sm text-gray-500">
+                                Your pending orders will appear here.
+                            </p>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+            </section>
+
+
+            <!-- Accepted Orders -->
+            <section id="accepted" class="order-category min-w-0">
+
+                <div class="mb-5 flex items-center justify-between rounded-xl bg-blue-100 px-4 py-4">
+                    <h2 class="font-bold text-blue-900">
+                        Accepted Orders
+                    </h2>
+
+                    <span class="rounded-full bg-blue-200 px-3 py-1 text-sm font-semibold text-blue-900">
+                        {{ accepted_orders|length }}
+                    </span>
+                </div>
+
+                <div class="space-y-5">
+
+                    {% for data in accepted_orders %}
+
+                        <article class="order-card overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
+                            data-search="ORD{{ data.order.id|stringformat:'04d' }} {% for item in data.items %}{{ item.food.name }} {% endfor %}">
+
+                            <div class="border-b border-gray-100 p-4">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h3 class="font-bold text-gray-900">
+                                        {{ data.order.code }}
+                                    </h3>
+
+                                    <span class="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
+                                        {{ data.order.status }}
+                                    </span>
+                                </div>
+
+                                <p class="mt-2 text-sm text-gray-500">
+                                    Delivery: {{ data.order.delivery }}
+                                </p>
+                            </div>
+
+                            <div class="space-y-4 p-4">
+
+                                {% for item in data.items %}
+
+                                    <div class="flex gap-3">
+
+                                        {% if item.food.photo %}
+                                            <img src="{{ item.food.photo.url }}"
+                                                alt="{{ item.food.name }}"
+                                                class="h-20 w-20 rounded-lg object-cover">
+                                        {% else %}
+                                            <div class="flex h-20 w-20 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-400">
+                                                No Image
+                                            </div>
+                                        {% endif %}
+
+                                        <div class="min-w-0 flex-1">
+                                            <h4 class="font-semibold text-gray-800">
+                                                {{ item.food.name }}
+                                            </h4>
+
+                                            <p class="mt-1 text-sm text-gray-500">
+                                                Quantity: {{ item.quantity }}
+                                            </p>
+
+                                            <p class="mt-1 font-semibold text-gray-800">
+                                                ৳{{ item.item_total|floatformat:2 }}
+                                            </p>
+                                        </div>
+
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                            <div class="border-t border-gray-100 bg-gray-50 p-4">
+                                <div class="flex justify-between">
+                                    <span class="font-semibold text-gray-600">
+                                        Total Amount
+                                    </span>
+
+                                    <span class="font-bold text-gray-900">
+                                        ৳{{ data.grand_total|floatformat:2 }}
+                                    </span>
+                                </div>
+                            </div>
+
+                        </article>
+
+                    {% empty %}
+
+                        <div class="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center">
+                            <p class="font-semibold text-gray-700">
+                                No Accepted Orders
+                            </p>
+                            <p class="mt-2 text-sm text-gray-500">
+                                Accepted orders will appear here.
+                            </p>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+            </section>
+
+
+            <!-- Delivered Orders -->
+            <section id="delivered" class="order-category min-w-0">
+
+                <div class="mb-5 flex items-center justify-between rounded-xl bg-green-100 px-4 py-4">
+                    <h2 class="font-bold text-green-900">
+                        Delivered Orders
+                    </h2>
+
+                    <span class="rounded-full bg-green-200 px-3 py-1 text-sm font-semibold text-green-900">
+                        {{ delivered_orders|length }}
+                    </span>
+                </div>
+
+                <div class="space-y-5">
+
+                    {% for data in delivered_orders %}
+
+                        <article class="order-card overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
+                            data-search="ORD{{ data.order.id|stringformat:'04d' }} {% for item in data.items %}{{ item.food.name }} {% endfor %}">
+
+                            <div class="border-b border-gray-100 p-4">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h3 class="font-bold text-gray-900">
+                                        {{ data.order.code }}
+                                    </h3>
+
+                                    <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+                                        Delivered
+                                    </span>
+                                </div>
+
+                                <p class="mt-2 text-sm text-gray-500">
+                                    Order Status: {{ data.order.status }}
+                                </p>
+                            </div>
+
+                            <div class="space-y-4 p-4">
+
+                                {% for item in data.items %}
+
+                                    <div class="flex gap-3">
+
+                                        {% if item.food.photo %}
+                                            <img src="{{ item.food.photo.url }}"
+                                                alt="{{ item.food.name }}"
+                                                class="h-20 w-20 rounded-lg object-cover">
+                                        {% else %}
+                                            <div class="flex h-20 w-20 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-400">
+                                                No Image
+                                            </div>
+                                        {% endif %}
+
+                                        <div class="min-w-0 flex-1">
+                                            <h4 class="font-semibold text-gray-800">
+                                                {{ item.food.name }}
+                                            </h4>
+
+                                            <p class="mt-1 text-sm text-gray-500">
+                                                Quantity: {{ item.quantity }}
+                                            </p>
+
+                                            <p class="mt-1 font-semibold text-gray-800">
+                                                ৳{{ item.item_total|floatformat:2 }}
+                                            </p>
+                                        </div>
+
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                            <div class="border-t border-gray-100 bg-gray-50 p-4">
+                                <div class="flex justify-between">
+                                    <span class="font-semibold text-gray-600">
+                                        Total Amount
+                                    </span>
+
+                                    <span class="font-bold text-gray-900">
+                                        ৳{{ data.grand_total|floatformat:2 }}
+                                    </span>
+                                </div>
+                            </div>
+
+                        </article>
+
+                    {% empty %}
+
+                        <div class="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center">
+                            <p class="font-semibold text-gray-700">
+                                No Delivered Orders
+                            </p>
+                            <p class="mt-2 text-sm text-gray-500">
+                                Completed orders will appear here.
+                            </p>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+            </section>
+
+        </div>
+
+        <!-- No Search Results -->
+        <div id="noResults" class="mt-8 hidden rounded-xl border border-gray-200 bg-white p-10 text-center">
+            <h2 class="text-xl font-semibold text-gray-800">
+                No Matching Orders
+            </h2>
+
+            <p class="mt-2 text-gray-500">
+                Try searching with another order ID or food name.
+            </p>
+        </div>
+
+    </main>
+
+
+    <!-- JavaScript -->
+    <script>
+
+        // Switch categories on mobile
+        function showCategory(category) {
+
+            const sections = document.querySelectorAll('.order-category');
+
+            sections.forEach(section => {
+                section.classList.add('hidden');
+
+                if (section.id === category) {
+                    section.classList.remove('hidden');
+                }
+            });
+
+        }
+
+        // Display all categories on larger screens
+        function checkScreen() {
+
+            const sections = document.querySelectorAll('.order-category');
+
+            if (window.innerWidth >= 1024) {
+                sections.forEach(section => {
+                    section.classList.remove('hidden');
+                });
+            } else {
+                showCategory('pending');
+            }
+
+        }
+
+        window.addEventListener('resize', checkScreen);
+        checkScreen();
+
+
+        // Search orders by order code or food name
+        const searchInput = document.getElementById('orderSearch');
+
+        searchInput.addEventListener('input', function () {
+
+            const searchValue = this.value.toLowerCase().trim();
+
+            const cards = document.querySelectorAll('.order-card');
+            const emptyMessages = document.querySelectorAll('.order-category .border-dashed');
+            const noResults = document.getElementById('noResults');
+
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+
+                const searchText = card.dataset.search.toLowerCase();
+
+                if (searchText.includes(searchValue)) {
+                    card.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    card.classList.add('hidden');
+                }
+
+            });
+
+            emptyMessages.forEach(message => {
+                message.classList.add('hidden');
+            });
+
+            noResults.classList.toggle('hidden', visibleCount > 0);
+
+        });
+
+    </script>
+
+</body>
+</html>

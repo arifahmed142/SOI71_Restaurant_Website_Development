@@ -1,0 +1,44 @@
+<nav class="py-4 bg-gray-400 hover:bg-gray-600 duration-300 text-white text-[15px] sticky top-0 z-50 overflow-visible">
+    <div class="flex justify-between px-6">
+        <div>
+            <a href="{% url 'Home' %}" class="font-sans text-[30px] font-bold">SOI71</a>
+        </div>
+        <div class="flex justify-between items-center gap-10">
+            {% if user.customer %}
+                <a href="" class="text-[20px]">Reservation</a>
+                <a href="{% url 'ViewCart' %}" class="text-[20px]">Cart</a>
+            {% else %}
+            {% endif %}
+            {% if user.is_authenticated %}
+                {% if user.is_superuser %}
+                    <a href="{% url 'ManagerProfile' %}" class="px-6 py-2 bg-black rounded-sm">PROFILE</a>
+                {% elif user.rider %}
+                    <a href="{% url 'RiderProfile' %}" class="px-6 py-2 bg-black rounded-sm">PROFILE</a>
+                {% else %}
+                    <a href="{% url 'CustomerProfile' %}" class="px-6 py-2 bg-black rounded-sm">PROFILE</a>
+                {% endif %} 
+            {% else %}
+                <div class="relative group">
+                    <a href="#" class="px-6 py-2 bg-black rounded-sm inline-block">LOGIN</a>
+                    <div class="hidden group-hover:block absolute right-0 top-full pt-2 min-w-40 z-50">
+                        <div class="bg-black rounded-md p-2 shadow-xl">
+                            <a href="{% url 'Manager_login' %}" class="block px-4 py-2 hover:bg-gray-700 rounded">Manager</a>
+                            <a href="{% url 'Rider_login' %}" class="block px-4 py-2 hover:bg-gray-700 rounded">Rider</a>
+                            <a href="{% url 'Customer_login' %}" class="block px-4 py-2 hover:bg-gray-700 rounded">Customer</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative group">
+                    <a href="#" class="px-6 py-2 bg-black rounded-sm inline-block">REGISTER</a>
+                    <div class="hidden group-hover:block absolute right-0 top-full pt-2 min-w-40 z-50">
+                        <div class="bg-black rounded-md p-2 shadow-xl">
+                            <a href="{% url 'Manager_register' %}" class="block px-4 py-2 hover:bg-gray-700 rounded">Manager</a>
+                            <a href="{% url 'Rider_register' %}" class="block px-4 py-2 hover:bg-gray-700 rounded">Rider</a>
+                            <a href="{% url 'Customer_register' %}" class="block px-4 py-2 hover:bg-gray-700 rounded">Customer</a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</nav>

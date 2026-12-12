@@ -1,0 +1,75 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manager Registration{% endblock %}
+
+{% block content %}
+
+<div class="w-full max-w-lg bg-white border border-gray-200 rounded-2xl p-8 shadow-xl">
+
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Manager Registration</h1>
+        <p class="text-gray-500 mt-2">Create a management account</p>
+    </div>
+
+    {% if error %}
+    <div class="bg-red-50 border border-red-200 text-red-600 p-3 rounded-lg mb-5 text-sm">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    {% if messege %}
+    <div class="bg-green-50 border border-green-200 text-green-600 p-3 rounded-lg mb-5 text-sm">
+        {{ messege }}
+    </div>
+    {% endif %}
+
+    <form method="POST" class="space-y-5">
+        {% csrf_token %}
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+            <input type="text" name="name" required placeholder="Manager name"
+                class="w-full bg-gray-50 text-gray-900 border border-gray-300 rounded-xl px-4 py-3 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+            <input type="email" name="email" required placeholder="manager@example.com"
+                class="w-full bg-gray-50 text-gray-900 border border-gray-300 rounded-xl px-4 py-3 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+            <input type="tel" name="phone" required placeholder="01XXXXXXXXX"
+                class="w-full bg-gray-50 text-gray-900 border border-gray-300 rounded-xl px-4 py-3 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+            <input type="password" name="password" required placeholder="Create password"
+                class="w-full bg-gray-50 text-gray-900 border border-gray-300 rounded-xl px-4 py-3 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
+            <input type="password" name="confirm_password" required placeholder="Confirm password"
+                class="w-full bg-gray-50 text-gray-900 border border-gray-300 rounded-xl px-4 py-3 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition">
+        </div>
+
+        <button type="submit"
+            class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-xl font-semibold transition">
+            Create Manager Account
+        </button>
+    </form>
+
+    <p class="text-center text-gray-500 text-sm mt-7">
+        Already have an account?
+        <a href="{% url 'Manager_login' %}" class="text-purple-600 hover:underline font-semibold">
+            Login
+        </a>
+    </p>
+
+</div>
+
+{% endblock %}
