@@ -1,0 +1,28 @@
+{% extends "resource/base.html" %}
+{% load static %}
+{% block title %}{{category.title}}{% endblock title %}
+{% block content %}
+<div class="flex items-center justify-center">
+    <p class="text-[50px] font-bold">{{category.title}}</p>
+</div>
+<div class="flex grid grid-cols-5 px-[10%] py-[100px]">
+    {% for food in foods %}
+        <a href="{% url 'FoodDetails' food.id %}">
+        {% if food.category == category %}
+            <div class="flex justify-center">
+                <div class="bg-gray-100 h-[320px] w-[250px] rounded-xl  shadow-lg">
+                    <img src="{{food.photo.url}}" alt="Food" class="rounded-xl border-0 h-[250px] w-[250px]">
+                    <div class="ps-2 pt-2">
+                        <p class="text-[20px] font-bold text-gray-500">{{food.name}}</p>
+                        <p class="text-[15px] font-bold text-gray-500">Price: {{food.price}}tk</p>
+                    </div>
+                </div>
+            </div>
+        
+        {% else %}
+            <div>No Dish Available</div>
+        {% endif %}
+        </a>
+    {% endfor %}
+</div>
+{% endblock content %}

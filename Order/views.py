@@ -63,7 +63,7 @@ def ViewCart(request):
 
             grand_total += item_total
 
-    return render(request, 'Cart.html', {
+    return render(request, 'cart.html', {
         'cart_items': cart_items,
         'grand_total': grand_total
     })
@@ -121,7 +121,8 @@ def ConfirmOrder(request):
 
     order = Order.objects.create(
         customer=customer,
-        status='Pending'
+        status='Pending',
+        delivery='Pending'
     )
 
     cart_items.update(
@@ -136,8 +137,10 @@ def ConfirmOrder(request):
 @login_required
 def RejectOrder(request,code):
     if hasattr(request.user,'manager'):
-        order = Order.objects.filter(id=code)
-        order.update(status = "Rejected")
+        order = Order.objects.get(id=code)
+        order.status = "Rejected"
+        order.delivery = "Not Applied"
+        order.save()
         return redirect('ManagerDashboard')
     return redirect('ManagerDashboard')
 
@@ -145,7 +148,7 @@ def RejectOrder(request,code):
 @login_required
 def AcceptOrder(request,code):
     if hasattr(request.user,'manager'):
-        order = Order.objects.filter(id=code)
+        order = Order.objects.get(id=code)
         order.update(status = "Accepted")
         return redirect('ManagerDashboard')
     return redirect('ManagerDashboard')
@@ -171,58 +174,33 @@ def MyOrders(request):
 
     customer = request.user.customer
 
-    orders = Order.objects.filter(
-        customer=customer
-    ).prefetch_related(
-        Prefetch(
-            'Cart_Order',
-            queryset=Cart.objects.select_related('food'),
-            to_attr='order_items'
-        )
-    ).order_by('-id')
+    orders = Order.objects.filter(customer=customer).prefetch_related(Prefetch('Cart_Order',queryset=Cart.objects.select_related('food'),to_attr='order_items')).order_by('-id')
 
     pending_orders = []
-    accepted_orders = []
+    Processed_orders = []
     delivered_orders = []
 
     for order in orders:
-
         items = []
         grand_total = 0
-
         for cart in order.order_items:
-
             food = cart.food
-
             unit_price = food.price * (100 - food.discount) / 100
             item_total = unit_price * cart.quantity
-
-            items.append({
-                'food': food,
-                'quantity': cart.quantity,
-                'unit_price': unit_price,
-                'item_total': item_total
-            })
-
+            items.append({'food': food,'quantity': cart.quantity,'unit_price': unit_price,'item_total': item_total})
             grand_total += item_total
+        order_data = {'order': order,'items': items,'grand_total': grand_total}
 
-        order_data = {
-            'order': order,
-            'items': items,
-            'grand_total': grand_total
-        }
-
-        if order.status == 'Pending' and order.delivery != 'Delivered':
+        if order.status == 'Pending' and not order.delivery:
             pending_orders.append(order_data)
-
-        elif order.status == 'Accepted' and order.delivery == 'Delivered':
+        elif order.status == 'Accepted' and order.delivery:
             delivered_orders.append(order_data)
+        elif order.status == 'Accepted' or order.status == 'Rejected':
+            Processed_orders.append(order_data)
 
-        elif order.status == 'Accepted' and order.delivery != 'Delivered':
-            accepted_orders.append(order_data)
+    return render(request, 'Order/MyOrders.html',{'pending_orders': pending_orders,'Processed_orders': Processed_orders,'delivered_orders': delivered_orders})
 
-    return render(request, 'Order/MyOrders.html', {
-        'pending_orders': pending_orders,
-        'accepted_orders': accepted_orders,
-        'delivered_orders': delivered_orders
-    })
+
+@login_required
+def delivery(request,code):
+    pass

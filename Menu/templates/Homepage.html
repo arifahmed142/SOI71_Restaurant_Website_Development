@@ -16,7 +16,6 @@
     <div>
         <div class="flex px-[8%] gap-4 pt-50 items-center">
             <p class="text-[60px] font-bold">{{category.title}}</p>
-            <a href="" class="hover:text-blue-700 text-[20px]">See More -></a>
         </div>
         <div class="flex w-[100%] mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-y-8 px-[5%]">
             {% for food in foods|slice:":7" %}
@@ -37,6 +36,13 @@
                 {% endif %}
                 </a>
             {% endfor %}
+             <a href="{% url 'CatDetails' category.id %}">
+                <div class="flex justify-center items-center align-center">
+                    <div class="bg-gray-100 hover:bg-gray-400 duration-300 h-[320px] w-[250px] rounded-xl flex justify-center items-center align-center shadow-lg">
+                        <p>See More -></p>
+                    </div>
+                </div>
+            </a>
         </div>
     </div>
     {% endfor %}

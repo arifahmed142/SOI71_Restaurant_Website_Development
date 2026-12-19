@@ -4,7 +4,7 @@ from django.db import models
 class Order(models.Model):
     id = models.AutoField(primary_key=True)
     status = models.CharField(max_length=10,default='Pending')
-    delivery = models.CharField(max_length=10, default='Pending')
+    delivery = models.ForeignKey('User.Rider', on_delete=models.CASCADE, related_name='order_rider')
     customer = models.ForeignKey('User.Customer', on_delete=models.CASCADE, related_name='Order_customer')
     @property
     def code(self):

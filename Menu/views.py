@@ -228,3 +228,8 @@ def UpdateFoodDetails(request, food_id):
         'discount' : food.discount,
         'photo_url': food.photo.url if food.photo else ''
     })
+
+def categoryview(request, code):
+    category = Category.objects.get(id=code)
+    foods = Food.objects.filter(category=category)
+    return render(request, 'Category.html', {'category':category,'foods':foods})

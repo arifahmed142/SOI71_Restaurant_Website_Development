@@ -123,7 +123,7 @@ def RiderLogin(request):
         )
         if user is not None:
             login(request, user)
-            return redirect('Home')
+            return redirect('RiderProfile')
         return render(request, 'Rider/login.html', {'error':'Rider account not Found!'})
     return render(request, 'Rider/login.html')
 

@@ -178,32 +178,43 @@
             <!-- Accepted Orders -->
             <section id="accepted" class="order-category min-w-0">
 
-                <div class="mb-5 flex items-center justify-between rounded-xl bg-blue-100 px-4 py-4">
-                    <h2 class="font-bold text-blue-900">
-                        Accepted Orders
+                <div class="mb-5 flex items-center justify-between rounded-xl bg-gray-300 px-4 py-4">
+                    <h2 class="font-bold text-black">
+                        Processed Orders
                     </h2>
 
-                    <span class="rounded-full bg-blue-200 px-3 py-1 text-sm font-semibold text-blue-900">
-                        {{ accepted_orders|length }}
+                    <span class="rounded-full bg-gray-600 px-3 py-1 text-sm font-semibold text-white">
+                        {{ Processed_orders|length }}
                     </span>
                 </div>
 
                 <div class="space-y-5">
 
-                    {% for data in accepted_orders %}
+                    {% for data in Processed_orders %}
 
-                        <article class="order-card overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
+                        {% if data.order.status == 'Accepted' %}
+                        <article class="order-card overflow-hidden rounded-xl border border-gray-200 bg-green-100 shadow-sm"
                             data-search="ORD{{ data.order.id|stringformat:'04d' }} {% for item in data.items %}{{ item.food.name }} {% endfor %}">
-
+                        {% elif data.order.status == 'Rejected' %}
+                        <article class="order-card overflow-hidden rounded-xl border border-gray-200 bg-red-100 shadow-sm"
+                            data-search="ORD{{ data.order.id|stringformat:'04d' }} {% for item in data.items %}{{ item.food.name }} {% endfor %}">
+                        {% endif %}
                             <div class="border-b border-gray-100 p-4">
                                 <div class="flex items-center justify-between gap-2">
                                     <h3 class="font-bold text-gray-900">
                                         {{ data.order.code }}
                                     </h3>
 
+                                    {% if data.order.status == 'Accepted' %}
                                     <span class="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
                                         {{ data.order.status }}
                                     </span>
+                                    {% elif data.order.status == 'Rejected' %}
+                                    <span class="rounded-full bg-red-200 px-3 py-1 text-xs font-semibold text-black">
+                                        {{ data.order.status }}
+                                    </span>
+                                    {% endif %}
+                                    
                                 </div>
 
                                 <p class="mt-2 text-sm text-gray-500">
