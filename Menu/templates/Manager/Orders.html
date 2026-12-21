@@ -1,0 +1,176 @@
+{% extends "resource/base.html" %}
+
+{% block title %}
+Order History
+{% endblock title %}
+
+{% block content %}
+
+<div class="min-h-screen bg-gray-50 px-4 py-8 md:px-8">
+
+    <div class="max-w-7xl mx-auto">
+
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">All Orders</h1>
+            <p class="text-gray-500 mt-2">Manage and monitor customer orders and rider information.</p>
+        </div>
+
+        <!-- Order Count -->
+        <div class="bg-white flex justify-between border border-gray-200 rounded-xl p-5 mb-6 shadow-sm">
+            <div>
+                <p class="text-sm text-gray-500">Total Orders</p>
+                <h2 class="text-3xl font-bold text-gray-800 mt-1">
+                    {{ orders|length }}
+                </h2>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">Total Earning</p>
+                <h2 class="text-3xl font-bold text-gray-800 mt-1">
+                    {{ earnings }}
+                </h2>
+            </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+
+            <div class="overflow-x-auto">
+
+                <table class="w-full text-left border-collapse">
+
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="px-5 py-4 text-sm font-semibold text-gray-600">Order ID</th>
+                            <th class="px-5 py-4 text-sm font-semibold text-gray-600">Status</th>
+                            <th class="px-5 py-4 text-sm font-semibold text-gray-600">Customer Name</th>
+                            <th class="px-5 py-4 text-sm font-semibold text-gray-600">Customer Address</th>
+                            <th class="px-5 py-4 text-sm font-semibold text-gray-600">Customer Phone</th>
+                            <th class="px-5 py-4 text-sm font-semibold text-gray-600">Rider Name</th>
+                            <th class="px-5 py-4 text-sm font-semibold text-gray-600">Rider Phone</th>
+                            <th class="px-5 py-4 text-sm font-semibold text-gray-600">Rider Email</th>
+                            <th class="px-5 py-4 text-sm font-semibold text-gray-600">Order Price</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-gray-100">
+
+                        {% for order in orders %}
+
+                        <tr class="hover:bg-gray-50 transition">
+
+                            <!-- Order ID -->
+                            <td class="px-5 py-4 whitespace-nowrap">
+                                <span class="font-bold text-blue-600">
+                                    {{ order.code }}
+                                </span>
+                            </td>
+
+                            <!-- Status -->
+                            <td class="px-5 py-4 whitespace-nowrap">
+                                {% if order.status == 'Accepted' %}
+                                    <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">
+                                        Accepted
+                                    </span>
+                                {% elif order.status == 'Rejected' %}
+                                    <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-semibold">
+                                        Rejected
+                                    </span>
+                                {% else %}
+                                    <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-semibold">
+                                        {{ order.status }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Customer Name -->
+                            <td class="px-5 py-4 whitespace-nowrap text-sm text-gray-800">
+                                {% if order.customer %}
+                                    {{ order.customer.name }}
+                                {% else %}
+                                    <span class="text-gray-400">Unavailable</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Customer Address -->
+                            <td class="px-5 py-4 text-sm text-gray-600 min-w-48">
+                                {% if order.customer and order.customer.address %}
+                                    {{ order.customer.address }}
+                                {% else %}
+                                    <span class="text-gray-400">Not Available</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Customer Phone -->
+                            <td class="px-5 py-4 whitespace-nowrap text-sm">
+                                {% if order.customer and order.customer.phone %}
+                                    <a href="tel:{{ order.customer.phone }}"
+                                       class="text-blue-600 hover:underline">
+                                        {{ order.customer.phone }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-gray-400">Not Available</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Rider Name -->
+                            <td class="px-5 py-4 whitespace-nowrap text-sm text-gray-800">
+                                {% if order.delivery %}
+                                    {{ order.delivery.name }}
+                                {% else %}
+                                    <span class="text-orange-600 font-medium">Not Assigned</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Rider Phone -->
+                            <td class="px-5 py-4 whitespace-nowrap text-sm">
+                                {% if order.delivery %}
+                                    <a href="tel:+88{{ order.delivery.phone }}"
+                                       class="text-blue-600 hover:underline">
+                                        {{ order.delivery.phone }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-gray-400">Not Available</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Rider Email -->
+                            <td class="px-5 py-4 whitespace-nowrap text-sm">
+                                {% if order.delivery %}
+                                    <a href="mailto:{{ order.delivery.email }}"
+                                       class="text-blue-600 hover:underline">
+                                        {{ order.delivery.email }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-gray-400">Not Available</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Order Price -->
+                            <td class="px-5 py-4 whitespace-nowrap text-sm">
+                                    <span class="text-black font-bold">{{order.total}}TK</span>
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="8" class="px-5 py-12 text-center">
+                                <p class="text-gray-500 font-medium">No orders found.</p>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

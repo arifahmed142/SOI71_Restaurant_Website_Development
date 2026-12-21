@@ -119,16 +119,15 @@ def ConfirmOrder(request):
         messages.error(request, 'Your cart is empty.')
         return redirect('ViewCart')
 
-    order = Order.objects.create(
-        customer=customer,
-        status='Pending',
-        delivery='Pending'
-    )
-
-    cart_items.update(
-        mycart=None,
-        order=order
-    )
+    grand_total = 0
+    for cart in cart_items:
+        food = cart.food
+        unit_price = food.price * (100 - food.discount) / 100
+        item_total = unit_price * cart.quantity
+        grand_total += item_total
+    
+    order = Order.objects.create(customer=customer,status='Pending',delivery=None,total = grand_total)
+    cart_items.update(mycart=None,order=order)
 
     messages.success(request, 'Your order has been confirmed!')
     return redirect('ViewCart')
@@ -141,17 +140,18 @@ def RejectOrder(request,code):
         order.status = "Rejected"
         order.delivery = "Not Applied"
         order.save()
-        return redirect('ManagerDashboard')
-    return redirect('ManagerDashboard')
+        return redirect('OrderRequests')
+    return redirect('OrderRequests')
 
 
 @login_required
 def AcceptOrder(request,code):
     if hasattr(request.user,'manager'):
         order = Order.objects.get(id=code)
-        order.update(status = "Accepted")
-        return redirect('ManagerDashboard')
-    return redirect('ManagerDashboard')
+        order.status = "Accepted"
+        order.save()
+        return redirect('OrderRequests')
+    return redirect('OrderRequests')
 
 
 
@@ -182,18 +182,17 @@ def MyOrders(request):
 
     for order in orders:
         items = []
-        grand_total = 0
+        grand_total =  order.total
         for cart in order.order_items:
             food = cart.food
             unit_price = food.price * (100 - food.discount) / 100
             item_total = unit_price * cart.quantity
-            items.append({'food': food,'quantity': cart.quantity,'unit_price': unit_price,'item_total': item_total})
-            grand_total += item_total
+            items.append({'food': food,'quantity': cart.quantity,'unit_price': unit_price, 'item_total':item_total})
         order_data = {'order': order,'items': items,'grand_total': grand_total}
 
         if order.status == 'Pending' and not order.delivery:
             pending_orders.append(order_data)
-        elif order.status == 'Accepted' and order.delivery:
+        elif order.status == 'Delivered' and order.delivery:
             delivered_orders.append(order_data)
         elif order.status == 'Accepted' or order.status == 'Rejected':
             Processed_orders.append(order_data)
@@ -202,5 +201,40 @@ def MyOrders(request):
 
 
 @login_required
-def delivery(request,code):
-    pass
+def AcceptDelivery(request,code):
+    order = Order.objects.get(id = code)
+    order.delivery = request.user.rider
+    order.save()
+    return redirect('RiderDelivery')
+
+@login_required
+def delivered(request,code):
+    order = Order.objects.get(id=code)
+    order.status = "Delivered"
+    order.save()
+    return redirect('RiderDelivery')
+
+@login_required
+def RiderDelivery(request):
+    if hasattr(request.user, 'rider'):
+        rider = request.user.rider
+        pending_deliveries = Order.objects.filter(status = 'Accepted', delivery = None)
+        my_deliveries = Order.objects.filter(status='Delivered', delivery=rider)
+        accepted_by_me = Order.objects.filter(status='Accepted', delivery=rider)
+    return render(request, 'Order/RiderDelivery.html',{'accepted_by_me':accepted_by_me,'pending_deliveries':pending_deliveries,'my_deliveries':my_deliveries})
+
+
+@login_required
+def OrderRequests(request):
+    orders = Order.objects.all()
+    pending_count = Order.objects.filter(status ='Pending').count()
+    accepted_count = Order.objects.filter(status = 'Accepted').count() + Order.objects.filter(status = 'Delivered').count()
+
+
+    context = {
+            'orders': orders,
+            'pending_count':pending_count,
+            'accepted_count':accepted_count,
+            'total_orders': orders.count()
+        }
+    return render(request, 'Order/OrderRequest.html', context)

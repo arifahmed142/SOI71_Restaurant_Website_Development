@@ -1,0 +1,212 @@
+{% extends "resource/base.html" %}
+
+{% block title %}
+Delivery Tracking
+{% endblock title %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 px-4 py-8 md:px-8">
+
+    <div class="max-w-7xl mx-auto">
+
+        <div class="mb-8" align="center">
+            <h1 class="text-3xl font-bold text-gray-800">Rider Dashboard</h1>
+            <p class="text-gray-500 mt-2">Manage your delivery orders.</p>
+        </div>
+
+        <!-- SECTION 1: PENDING DELIVERIES -->
+        <section class="mb-12">
+
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">Waiting Delivery Request</h2>
+                    <p class="text-sm text-gray-500 mt-1">Orders waiting for a rider.</p>
+                </div>
+
+                <span class="bg-yellow-100 text-yellow-800 text-sm font-semibold px-4 py-2 rounded-full">
+                    {{ pending_deliveries|length }} Orders
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+
+                {% for order in pending_deliveries %}
+                <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-5">
+
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-lg text-gray-800">{{ order.code }}</h3>
+                        <span class="bg-yellow-100 text-yellow-700 text-xs font-semibold px-3 py-1 rounded-full">
+                            Pending
+                        </span>
+                    </div>
+
+                    <div class="border-t border-gray-100 pt-4">
+                        <h4 class="font-semibold text-gray-800">{{ order.customer.name }}</h4>
+                        <p class="text-sm text-gray-500 mt-1">{{ order.customer.phone }}</p>
+                        <p class="text-sm text-gray-500 mt-1">{{ order.customer.address }}</p>
+                    </div>
+
+                    <div class="border-t border-gray-100 mt-4 pt-4">
+                        <h4 class="font-semibold text-gray-700 mb-3">Ordered Foods</h4>
+
+                        {% for item in order.Cart_Order.all %}
+                        <div class="flex items-center gap-3 mb-3">
+                            {% if item.food.photo %}
+                            <img src="{{ item.food.photo.url }}" class="w-14 h-14 rounded-lg object-cover">
+                            {% endif %}
+
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-800">{{ item.food.name }}</p>
+                                <p class="text-xs text-gray-500">Quantity: {{ item.quantity }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <form method="POST" action="{% url 'AcceptDelivery' order.id %}">
+                        {% csrf_token %}
+                        <button type="submit"
+                            class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition">
+                            Accept Delivery
+                        </button>
+                    </form>
+
+                </div>
+                {% empty %}
+                <div class="col-span-full bg-white border border-gray-200 rounded-xl p-8 text-center">
+                    <p class="text-gray-500">No pending deliveries available.</p>
+                </div>
+                {% endfor %}
+
+            </div>
+        </section>
+
+
+        <!-- SECTION 2: ACCEPTED BY ME -->
+        <section class="mb-12">
+
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">Delivery Pending</h2>
+                    <p class="text-sm text-gray-500 mt-1">Orders assigned to you.</p>
+                </div>
+
+                <span class="bg-blue-100 text-blue-800 text-sm font-semibold px-4 py-2 rounded-full">
+                    {{ accepted_by_me|length }} Orders
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+
+                {% for order in accepted_by_me %}
+                <div class="bg-white border border-blue-200 rounded-xl shadow-sm p-5">
+
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-lg text-gray-800">{{ order.code }}</h3>
+                        <span class="bg-blue-100 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full">
+                            Pending
+                        </span>
+                    </div>
+
+                    <div class="border-t border-gray-100 pt-4">
+                        <h4 class="font-semibold text-gray-800">{{ order.customer.name }}</h4>
+                        <p class="text-sm text-gray-500 mt-1">{{ order.customer.phone }}</p>
+                        <p class="text-sm text-gray-500 mt-1">{{ order.customer.address }}</p>
+                    </div>
+
+                    <div class="border-t border-gray-100 mt-4 pt-4">
+                        <h4 class="font-semibold text-gray-700 mb-3">Ordered Foods</h4>
+
+                        {% for item in order.Cart_Order.all %}
+                        <div class="flex items-center gap-3 mb-3">
+                            {% if item.food.photo %}
+                            <img src="{{ item.food.photo.url }}" class="w-14 h-14 rounded-lg object-cover">
+                            {% endif %}
+
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-800">{{ item.food.name }}</p>
+                                <p class="text-xs text-gray-500">Quantity: {{ item.quantity }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div>
+                        <form action="{% url 'Delivered' order.id%}" method="post">
+                            {% csrf_token %}
+                            <button class="bg-green-200 hover:bg-green-400 rounded-lg h[20px] w-[150px]" type="submit">Confirm Delivery</button>
+                        </form>
+                    </div>
+
+                </div>
+                {% empty %}
+                <div class="col-span-full bg-white border border-gray-200 rounded-xl p-8 text-center">
+                    <p class="text-gray-500">You have not accepted any deliveries yet.</p>
+                </div>
+                {% endfor %}
+
+            </div>
+        </section>
+
+
+        <!-- SECTION 3: MY DELIVERIES (ORIGINAL SECOND SECTION) -->
+        <section class="mb-12">
+
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">Past Deliveries</h2>
+                    <p class="text-sm text-gray-500 mt-1">All orders you have done.</p>
+                </div>
+
+                <span class="bg-green-100 text-green-800 text-sm font-semibold px-4 py-2 rounded-full">
+                    {{ my_deliveries|length }} Orders
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+
+                {% for order in my_deliveries %}
+                <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-5">
+
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-lg text-gray-800">{{ order.code }}</h3>
+                        <span class="bg-green-100 text-green-700 text-xs font-semibold px-3 py-1 rounded-full">
+                            Delivered
+                        </span>
+                    </div>
+
+                    <div class="border-t border-gray-100 pt-4">
+                        <h4 class="font-semibold text-gray-800">{{ order.customer.name }}</h4>
+                        <p class="text-sm text-gray-500 mt-1">{{ order.customer.phone }}</p>
+                        <p class="text-sm text-gray-500 mt-1">{{ order.customer.address }}</p>
+                    </div>
+
+                    <div class="border-t border-gray-100 mt-4 pt-4">
+                        <h4 class="font-semibold text-gray-700 mb-3">Ordered Foods</h4>
+
+                        {% for item in order.Cart_Order.all %}
+                        <div class="flex items-center gap-3 mb-3">
+                            {% if item.food.photo %}
+                            <img src="{{ item.food.photo.url }}" class="w-14 h-14 rounded-lg object-cover">
+                            {% endif %}
+
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-800">{{ item.food.name }}</p>
+                                <p class="text-xs text-gray-500">Quantity: {{ item.quantity }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+                {% empty %}
+                <div class="col-span-full bg-white border border-gray-200 rounded-xl p-8 text-center">
+                    <p class="text-gray-500">You have no assigned deliveries.</p>
+                </div>
+                {% endfor %}
+
+            </div>
+        </section>
+
+    </div>
+</div>
+{% endblock %}

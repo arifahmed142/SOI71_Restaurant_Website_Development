@@ -4,8 +4,9 @@ from django.db import models
 class Order(models.Model):
     id = models.AutoField(primary_key=True)
     status = models.CharField(max_length=10,default='Pending')
-    delivery = models.ForeignKey('User.Rider', on_delete=models.CASCADE, related_name='order_rider')
+    delivery = models.ForeignKey('User.Rider', on_delete=models.CASCADE, related_name='order_rider',null=True, blank=True)
     customer = models.ForeignKey('User.Customer', on_delete=models.CASCADE, related_name='Order_customer')
+    total = models.IntegerField(null=True, blank=True, default=None)
     @property
     def code(self):
         return f"ORD{self.id:04d}"

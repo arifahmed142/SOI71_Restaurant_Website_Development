@@ -1,0 +1,282 @@
+{% extends "resource/base.html" %}
+
+{% block title %}Book a Reservation{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen px-6 py-10">
+
+    <div class="max-w-7xl mx-auto">
+
+        <!-- HEADER -->
+        <div class="mb-9">
+            <p class="text-orange-600 text-sm font-bold uppercase tracking-wider">
+                SOI71 Restaurant
+            </p>
+
+            <h1 class="text-3xl font-bold text-gray-900 mt-2">
+                My Reservations
+            </h1>
+
+            <p class="text-gray-500 mt-2">
+                Book your table and manage your reservations.
+            </p>
+        </div>
+
+
+        <!-- MESSAGES -->
+        {% if messages %}
+            {% for message in messages %}
+            <div class="mb-4 px-5 py-3 rounded-xl text-sm font-medium
+                {% if message.tags == 'error' %}
+                    bg-red-50 text-red-700 border border-red-200
+                {% else %}
+                    bg-green-50 text-green-700 border border-green-200
+                {% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+
+
+        <!-- STATISTICS -->
+        <div class="grid grid-cols-3 gap-5 mb-8">
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+                <p class="text-sm text-gray-500">Total Bookings</p>
+                <h2 class="text-3xl font-bold text-gray-900 mt-2">
+                    {{ reservations.count }}
+                </h2>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+                <p class="text-sm text-gray-500">Pending</p>
+                <h2 class="text-3xl font-bold text-yellow-600 mt-2">
+                    {{ pending_count }}
+                </h2>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+                <p class="text-sm text-gray-500">Accepted</p>
+                <h2 class="text-3xl font-bold text-green-600 mt-2">
+                    {{ accepted_count }}
+                </h2>
+            </div>
+
+        </div>
+
+
+        <!-- BOOK A TABLE -->
+        <section class="bg-white border border-gray-200 rounded-2xl shadow-sm p-7 mb-8">
+
+            <div class="mb-7">
+                <h2 class="text-xl font-bold text-gray-900">
+                    Book a Table
+                </h2>
+
+                <p class="text-sm text-gray-500 mt-1">
+                    Enter your preferred reservation details.
+                </p>
+            </div>
+
+
+            <form method="POST" action="{% url 'Reservation' %}"
+                class="grid grid-cols-2 gap-6">
+
+                {% csrf_token %}
+
+                <!-- SEATS -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        Number of Guests
+                    </label>
+
+                    <input type="number" name="seat" min="2" max="12"
+                        required placeholder="2 - 12 guests"
+                        class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                </div>
+
+
+                <!-- DATE -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        Reservation Date
+                    </label>
+
+                    <input type="date" name="date" required
+                        min="{{ today|date:'Y-m-d' }}"
+                        class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                </div>
+
+
+                <!-- TIME -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        Reservation Time
+                    </label>
+
+                    <input type="time" name="time" required
+                        class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                </div>
+
+
+                <!-- DURATION -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        Duration
+                    </label>
+
+                    <select name="duration" required
+                        class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+
+                        <option value="">Select duration</option>
+                        <option value="1">1 Hour</option>
+                        <option value="2">2 Hours</option>
+                        <option value="3">3 Hours</option>
+
+                    </select>
+                </div>
+
+
+                <!-- SUBMIT -->
+                <div class="col-span-2">
+                    <button type="submit"
+                        class="bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-xl font-semibold transition">
+                        Confirm Reservation
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- MY BOOKINGS -->
+        <section class="bg-white border border-gray-200 rounded-2xl shadow-sm p-7">
+
+            <div class="flex justify-between items-center mb-7">
+
+                <div>
+                    <h2 class="text-xl font-bold text-gray-900">
+                        My Bookings
+                    </h2>
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        View all your previous and current reservations.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <!-- BOOKING TABLE -->
+            <div class="overflow-x-auto rounded-xl border border-gray-100">
+
+                <table class="w-full text-sm text-left">
+
+                    <thead class="bg-gray-50 text-gray-500">
+
+                        <tr>
+                            <th class="px-5 py-4 font-semibold">Booking ID</th>
+                            <th class="px-5 py-4 font-semibold">Date</th>
+                            <th class="px-5 py-4 font-semibold">Time</th>
+                            <th class="px-5 py-4 font-semibold">Guests</th>
+                            <th class="px-5 py-4 font-semibold">Duration</th>
+                            <th class="px-5 py-4 font-semibold">Status</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody class="divide-y divide-gray-100">
+
+                        {% for reservation in reservations %}
+
+                        <tr class="hover:bg-orange-50/40 transition">
+
+                            <td class="px-5 py-5 font-bold text-gray-900">
+                                {{ reservation.code }}
+                            </td>
+
+                            <td class="px-5 py-5 text-gray-700">
+                                {{ reservation.date|date:"d M Y" }}
+                            </td>
+
+                            <td class="px-5 py-5 text-gray-700">
+                                {{ reservation.time|time:"h:i A" }}
+                            </td>
+
+                            <td class="px-5 py-5">
+                                <span class="bg-orange-50 text-orange-700 px-3 py-1.5 rounded-lg font-semibold">
+                                    {{ reservation.seat }} Guests
+                                </span>
+                            </td>
+
+                            <td class="px-5 py-5 text-gray-600">
+                                {{ reservation.duration }} Hour{{ reservation.duration|pluralize }}
+                            </td>
+
+                            <td class="px-5 py-5">
+
+                                {% if reservation.status == 'Pending' %}
+
+                                <span class="bg-yellow-50 text-yellow-700 px-3 py-1.5 rounded-full text-xs font-semibold">
+                                    Pending
+                                </span>
+
+                                {% elif reservation.status == 'Accepted' %}
+
+                                <span class="bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-xs font-semibold">
+                                    Accepted
+                                </span>
+
+                                {% elif reservation.status == 'Rejected' %}
+
+                                <span class="bg-red-50 text-red-700 px-3 py-1.5 rounded-full text-xs font-semibold">
+                                    Rejected
+                                </span>
+
+                                {% else %}
+
+                                <span class="bg-gray-100 text-gray-700 px-3 py-1.5 rounded-full text-xs font-semibold">
+                                    {{ reservation.status }}
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="text-center py-16">
+
+                                <h3 class="text-xl font-bold text-gray-800">
+                                    No Reservations Yet
+                                </h3>
+
+                                <p class="text-gray-500 mt-2">
+                                    Book your first table using the form above.
+                                </p>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

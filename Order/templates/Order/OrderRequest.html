@@ -1,0 +1,287 @@
+{% extends "resource/base.html" %}
+
+{% block title %}Manage Orders{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen bg-gray-100 px-4 py-8 lg:px-8">
+
+    <div class="max-w-[1500px] mx-auto">
+
+        <!-- PAGE HEADER -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+
+            <div>
+                <p class="text-orange-600 font-semibold text-sm uppercase tracking-wider">
+                    SOI71 Restaurant
+                </p>
+
+                <h1 class="text-3xl font-bold text-gray-900 mt-1">
+                    Manage Orders
+                </h1>
+
+                <p class="text-gray-500 mt-2">
+                    Review customer orders and manage order requests.
+                </p>
+            </div>
+
+            <a href="{% url 'Home' %}"
+                class="bg-gray-900 hover:bg-gray-700 text-white px-6 py-3 rounded-xl text-sm font-semibold text-center transition">
+                Back to Home
+            </a>
+
+        </div>
+
+
+        <!-- ORDER STATISTICS -->
+        <div class="flex justify- mb-8">
+
+            <div class="bg-white border  justify-center w-[50%] border-gray-200 rounded-2xl p-6 shadow-sm">
+                <p class="text-sm text-gray-500 font-medium">Pending Orders</p>
+                <h2 class="text-3xl font-bold justify-center text-yellow-600 mt-2">
+                    {{ pending_count|default:"0" }}
+                </h2>
+            </div>
+
+            <div class="bg-white border  justify-center w-[50%] border-gray-200 rounded-2xl p-6 shadow-sm">
+                <p class="text-sm text-gray-500 font-medium">Accepted Orders</p>
+                <h2 class="text-3xl font-bold justify-center text-green-600 mt-2">
+                    {{ accepted_count|default:"0" }}
+                </h2>
+            </div>
+
+        </div>
+
+
+        <!-- ORDERS TABLE -->
+        <section id="orders"
+            class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 lg:p-8">
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-7">
+
+                <div>
+                    <h2 class="text-xl font-bold text-gray-900">
+                        Recent Orders
+                    </h2>
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        Review and manage customer orders.
+                    </p>
+                </div>
+
+                <div class="w-full sm:w-72">
+                    <input type="search"
+                        id="orderSearch"
+                        placeholder="Search by order ID or customer..."
+                        class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                </div>
+
+            </div>
+
+
+            <!-- ALERT MESSAGE -->
+            {% if alert %}
+            <div class="bg-green-50 border border-green-200 text-green-700 rounded-xl px-5 py-3 mb-6 text-sm font-medium">
+                {{ alert }}
+            </div>
+            {% endif %}
+
+
+            <div class="overflow-x-auto rounded-xl border border-gray-100">
+
+                <table class="w-full text-sm text-left">
+
+                    <thead class="bg-gray-50 text-gray-500">
+                        <tr>
+                            <th class="px-5 py-4 font-semibold">Order ID</th>
+                            <th class="px-5 py-4 font-semibold">Customer</th>
+                            <th class="px-5 py-4 font-semibold">Items</th>
+                            <th class="px-5 py-4 font-semibold">Status</th>
+                            <th class="px-5 py-4 font-semibold">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-gray-100">
+
+                        {% for order in orders %}
+
+                        {% if order.status == 'Pending' or order.status == 'Accepted' %}
+                        <tr class="order-row hover:bg-orange-50/40 transition"
+                            data-order-id="{{ order.code|lower }}"
+                            data-customer="{{ order.customer.name|lower }}">
+
+                            <!-- ORDER ID -->
+                            <td class="px-5 py-5">
+                                <span class="font-bold text-gray-900">
+                                    {{ order.code }}
+                                </span>
+                            </td>
+
+
+                            <!-- CUSTOMER -->
+                            <td class="px-5 py-5">
+                                <p class="font-semibold text-gray-800">
+                                    {{ order.customer.name }}
+                                </p>
+
+                                <p class="text-xs text-gray-400 mt-1">
+                                    {{ order.customer.email }}
+                                </p>
+                            </td>
+
+
+                            <td class="px-5 py-5">
+                                <div class="flex justify-between">
+                                {% for item in order.Cart_Order.all %}
+                                    <div class="w-[100px]">
+                                        <img src="{{item.food.photo.url}}" alt="Food" height="70px" width="70px">
+                                        <p>{{item.food.name}}</p>
+                                    </div>
+                                {% endfor %}
+                                </div>
+                            </td>
+
+
+                            <!-- STATUS -->
+                            <td class="px-5 py-5">
+
+                                {% if order.status == 'Pending' %}
+
+                                <span class="inline-flex items-center bg-yellow-50 text-yellow-700 px-3 py-1.5 rounded-full text-xs font-semibold">
+                                    {{ order.status }}
+                                </span>
+
+                                {% elif order.status == 'Accepted' %}
+
+                                <span class="inline-flex items-center bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-xs font-semibold">
+                                    {{ order.status }}
+                                </span>
+
+                                {% elif order.status == 'Rejected' %}
+
+                                <span class="inline-flex items-center bg-red-50 text-red-700 px-3 py-1.5 rounded-full text-xs font-semibold">
+                                    {{ order.status }}
+                                </span>
+
+                                {% else %}
+
+                                <span class="inline-flex items-center bg-gray-100 text-gray-700 px-3 py-1.5 rounded-full text-xs font-semibold">
+                                    {{ order.status }}
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- ACTIONS -->
+                            <td class="px-5 py-5">
+
+                                {% if order.status == 'Pending' %}
+
+                                <div class="flex items-center gap-3">
+
+                                    <a href="{% url 'AcceptOrder' order.id %}"
+                                        class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
+                                        Accept
+                                    </a>
+
+                                    <a href="{% url 'RejectOrder' order.id %}"
+                                        class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
+                                        Reject
+                                    </a>
+
+                                </div>
+
+                                {% else %}
+
+                                <span class="text-gray-400 text-xs font-medium">
+                                    No actions available
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+                        {% endif %}
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="4" class="text-center py-16">
+
+                                <h3 class="text-lg font-semibold text-gray-700">
+                                    No Orders Found
+                                </h3>
+
+                                <p class="text-sm text-gray-400 mt-2">
+                                    Customer orders will appear here.
+                                </p>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+
+                        <!-- SEARCH EMPTY MESSAGE -->
+                        <tr id="noOrderResults" hidden>
+                            <td colspan="4" class="text-center py-10 text-gray-400">
+                                No matching orders found.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+
+<!-- ORDER SEARCH -->
+<script>
+
+    const orderSearch = document.getElementById('orderSearch');
+
+    orderSearch.addEventListener('input', function () {
+
+        const searchValue = this.value.toLowerCase().trim();
+
+        const orderRows = document.querySelectorAll('.order-row');
+
+        const noResults = document.getElementById('noOrderResults');
+
+        let visibleCount = 0;
+
+        orderRows.forEach(function (row) {
+
+            const orderID = row.dataset.orderId;
+            const customer = row.dataset.customer;
+
+            if (orderID.includes(searchValue) || customer.includes(searchValue)) {
+
+                row.hidden = false;
+                visibleCount++;
+
+            } else {
+
+                row.hidden = true;
+
+            }
+
+        });
+
+        noResults.hidden = visibleCount !== 0;
+
+    });
+
+</script>
+
+{% endblock %}

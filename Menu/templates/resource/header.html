@@ -1,13 +1,30 @@
 <nav class="py-4 bg-gray-400 hover:bg-gray-600 duration-300 text-white text-[15px] sticky top-0 z-50 overflow-visible">
     <div class="flex justify-between px-6">
         <div>
-            <a href="{% url 'Home' %}" class="font-sans text-[30px] font-bold">SOI71</a>
+            {% if user.rider %}
+                <a href="" class="font-sans text-[30px] font-bold">SOI71</a>
+            {% else %}
+                <a href="{% url 'Home' %}" class="font-sans text-[30px] font-bold">SOI71</a>
+            {% endif %}
+        </div>
+        <div>
+            <form method="post" action="{% url 'Search' %}">
+                {% csrf_token %}
+                <input type="search" name="search" id="search" class="h-[40px] bg-gray-300 w-[300px] rounded-lg shadow-1 text-black ps-4" placeholder="Search your dish...." required>
+                <button type="submit" class="h-[40px] w-[100px] rounded-lg bg-gray-300 hover:bg-gray-500 duration-200 text-black font-bold">Search</button>
+            </form>
         </div>
         <div class="flex justify-between items-center gap-10">
             {% if user.customer %}
-                <a href="" class="text-[20px]">Reservation</a>
+                <a href="{% url 'Reservation' %}" class="text-[20px]">Reservation</a>
                 <a href="{% url 'ViewCart' %}" class="text-[20px]">Cart</a>
-            {% else %}
+            {% elif user.manager %}
+                <a href="{% url 'ManagerReservations' %}" class="text-[20px]">Reservations</a>
+                {% if not OrderRequest %}
+                    <a href="{% url 'OrderRequests' %}" class="text-[20px]">Order Request</a>
+                {% else %}
+                    <a href="{% url 'OrderRequests' %}" class="text-[20px] text-red-900 text-shadow-1 font-bold">Order Request({{OrderRequest}})</a>
+                {% endif %}
             {% endif %}
             {% if user.is_authenticated %}
                 {% if user.is_superuser %}

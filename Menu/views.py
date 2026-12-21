@@ -133,7 +133,11 @@ def FoodAbsent(request,code):
 def FoodList(request):
     cats = Category.objects.all()
     foods = Food.objects.all()
-    return render(request, 'Homepage.html', {'foods':foods, 'cats':cats})
+    orders = Order.objects.filter(status = 'Pending')
+    OrderRequest = 0
+    for order in orders:
+        OrderRequest += 1
+    return render(request, 'Homepage.html', {'foods':foods, 'cats':cats,'OrderRequest':OrderRequest})
 
 
 @login_required
@@ -153,6 +157,7 @@ def ManagerDashboard(request):
     }
 
     return render(request, 'Dashboard.html', context)
+
 
 def availability(request,id):
     food = Food.objects.get(id = id)
@@ -233,3 +238,18 @@ def categoryview(request, code):
     category = Category.objects.get(id=code)
     foods = Food.objects.filter(category=category)
     return render(request, 'Category.html', {'category':category,'foods':foods})
+
+@login_required
+def search(request):
+    query = request.POST.get('search','').strip().lower()
+    foods = Food.objects.filter(name__icontains=query)
+    cats = Category.objects.all()
+    return render(request, 'Homepage.html', {'foods':foods,'cats':cats})
+
+@login_required
+def ManagerHistory(request):
+    orders = Order.objects.filter(status = 'Delivered')
+    earnings = 0
+    for order in orders:
+        earnings += order.total
+    return render(request, 'Manager/Orders.html', {'orders':orders,'earnings':earnings})

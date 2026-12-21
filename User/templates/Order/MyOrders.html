@@ -218,7 +218,12 @@
                                 </div>
 
                                 <p class="mt-2 text-sm text-gray-500">
-                                    Delivery: {{ data.order.delivery }}
+                                    Delivery: 
+                                    {% if not data.order.delivery %} 
+                                        None 
+                                    {% else %}
+                                        <a href="tel:+88{{data.order.delivery.phone}}">Call {{data.order.delivery.name}}</a>
+                                    {% endif %}
                                 </p>
                             </div>
 

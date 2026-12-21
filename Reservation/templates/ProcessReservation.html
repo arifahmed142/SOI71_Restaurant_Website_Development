@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Reservations{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen bg-gray-100 px-6 py-8">
+
+    <div class="max-w-[1700px] mx-auto">
+
+        <!-- HEADER -->
+        <div class="flex items-center justify-between mb-8">
+
+            <div>
+                <p class="text-orange-600 font-semibold text-sm uppercase tracking-wider">
+                    SOI71 Restaurant
+                </p>
+
+                <h1 class="text-3xl font-bold text-gray-900 mt-1">
+                    Reservation Management
+                </h1>
+
+                <p class="text-gray-500 mt-2">
+                    View and manage all customer table reservations.
+                </p>
+            </div>
+
+            <a href="{% url 'Home' %}"
+                class="bg-gray-900 hover:bg-gray-700 text-white px-6 py-3 rounded-xl text-sm font-semibold transition">
+                Back to Home
+            </a>
+
+        </div>
+
+
+        <!-- STATISTICS -->
+        <div class="grid grid-cols-4 gap-5 mb-8">
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+                <p class="text-sm text-gray-500 font-medium">Total Reservations</p>
+                <h2 class="text-3xl font-bold text-gray-900 mt-2">
+                    {{ reservations.count }}
+                </h2>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+                <p class="text-sm text-gray-500 font-medium">Pending</p>
+                <h2 class="text-3xl font-bold text-yellow-600 mt-2">
+                    {{ pending_count|default:"0" }}
+                </h2>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+                <p class="text-sm text-gray-500 font-medium">Accepted</p>
+                <h2 class="text-3xl font-bold text-green-600 mt-2">
+                    {{ accepted_count|default:"0" }}
+                </h2>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+                <p class="text-sm text-gray-500 font-medium">Rejected</p>
+                <h2 class="text-3xl font-bold text-red-600 mt-2">
+                    {{ rejected_count|default:"0" }}
+                </h2>
+            </div>
+
+        </div>
+
+
+        <!-- RESERVATION TABLE -->
+        <section class="bg-white rounded-2xl border border-gray-200 shadow-sm p-7">
+
+            <div class="flex items-center justify-between mb-7">
+
+                <div>
+                    <h2 class="text-xl font-bold text-gray-900">
+                        All Reservations
+                    </h2>
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        Customer reservation details and management.
+                    </p>
+                </div>
+
+                <input type="search"
+                    id="reservationSearch"
+                    placeholder="Search reservation or customer..."
+                    class="w-80 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+
+            </div>
+
+
+            {% if alert %}
+            <div class="bg-green-50 border border-green-200 text-green-700 rounded-xl px-5 py-3 mb-6 text-sm">
+                {{ alert }}
+            </div>
+            {% endif %}
+
+
+            <div class="overflow-x-auto rounded-xl border border-gray-100">
+
+                <table class="w-full text-sm text-left">
+
+                    <thead class="bg-gray-50 text-gray-500">
+
+                        <tr>
+                            <th class="px-5 py-4 font-semibold">Reservation ID</th>
+                            <th class="px-5 py-4 font-semibold">Customer</th>
+                            <th class="px-5 py-4 font-semibold">Phone</th>
+                            <th class="px-5 py-4 font-semibold">Date</th>
+                            <th class="px-5 py-4 font-semibold">Time</th>
+                            <th class="px-5 py-4 font-semibold">Seats</th>
+                            <th class="px-5 py-4 font-semibold">Duration</th>
+                            <th class="px-5 py-4 font-semibold">Status</th>
+                            <th class="px-5 py-4 font-semibold">Actions</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody class="divide-y divide-gray-100">
+
+                        {% for reservation in reservations %}
+
+                        <tr class="reservation-row hover:bg-orange-50/40 transition"
+                            data-code="{{ reservation.code|lower }}"
+                            data-customer="{{ reservation.customer.name|lower }}">
+
+                            <!-- RESERVATION ID -->
+                            <td class="px-5 py-5 font-bold text-gray-900">
+                                {{ reservation.code }}
+                            </td>
+
+
+                            <!-- CUSTOMER -->
+                            <td class="px-5 py-5">
+
+                                <p class="font-semibold text-gray-800">
+                                    {{ reservation.customer.name }}
+                                </p>
+
+                                <p class="text-xs text-gray-400 mt-1">
+                                    {{ reservation.customer.email }}
+                                </p>
+
+                            </td>
+
+
+                            <!-- PHONE -->
+                            <td class="px-5 py-5 text-gray-600">
+                                {{ reservation.customer.phone }}
+                            </td>
+
+
+                            <!-- DATE -->
+                            <td class="px-5 py-5 font-medium text-gray-700">
+                                {{ reservation.date|date:"d M Y" }}
+                            </td>
+
+
+                            <!-- TIME -->
+                            <td class="px-5 py-5 text-gray-600">
+                                {{ reservation.time|time:"h:i A" }}
+                            </td>
+
+
+                            <!-- SEATS -->
+                            <td class="px-5 py-5">
+
+                                <span class="bg-orange-50 text-orange-700 px-3 py-1.5 rounded-lg font-semibold">
+                                    {{ reservation.seat }} Seats
+                                </span>
+
+                            </td>
+
+
+                            <!-- DURATION -->
+                            <td class="px-5 py-5 text-gray-600">
+                                {{ reservation.duration }} Hour{{ reservation.duration|pluralize }}
+                            </td>
+
+
+                            <!-- STATUS -->
+                            <td class="px-5 py-5">
+
+                                {% if reservation.status == 'Pending' %}
+
+                                <span class="bg-yellow-50 text-yellow-700 px-3 py-1.5 rounded-full text-xs font-semibold">
+                                    {{ reservation.status }}
+                                </span>
+
+                                {% elif reservation.status == 'Accepted' %}
+
+                                <span class="bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-xs font-semibold">
+                                    {{ reservation.status }}
+                                </span>
+
+                                {% elif reservation.status == 'Rejected' %}
+
+                                <span class="bg-red-50 text-red-700 px-3 py-1.5 rounded-full text-xs font-semibold">
+                                    {{ reservation.status }}
+                                </span>
+
+                                {% else %}
+
+                                <span class="bg-gray-100 text-gray-700 px-3 py-1.5 rounded-full text-xs font-semibold">
+                                    {{ reservation.status }}
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- ACTIONS -->
+                            <td class="px-5 py-5">
+
+                                {% if reservation.status == 'Pending' %}
+
+                                <div class="flex items-center gap-3">
+
+                                    <a href="{% url 'AcceptReservation' reservation.code %}"
+                                        class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
+                                        Accept
+                                    </a>
+
+                                    <a href="{% url 'RejectReservation' reservation.code %}"
+                                        class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
+                                        Reject
+                                    </a>
+
+                                </div>
+
+                                {% else %}
+
+                                <span class="text-gray-400 text-xs font-medium">
+                                    No actions available
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="9" class="text-center py-16">
+
+                                <h3 class="text-lg font-semibold text-gray-700">
+                                    No Reservations Found
+                                </h3>
+
+                                <p class="text-sm text-gray-400 mt-2">
+                                    Customer reservations will appear here.
+                                </p>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+
+                        <!-- SEARCH EMPTY MESSAGE -->
+                        <tr id="noReservationResults" hidden>
+                            <td colspan="9" class="text-center py-10 text-gray-400">
+                                No matching reservations found.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+
+<!-- REAL-TIME SEARCH -->
+<script>
+
+    const reservationSearch = document.getElementById('reservationSearch');
+
+    reservationSearch.addEventListener('input', function () {
+
+        const searchValue = this.value.toLowerCase().trim();
+
+        const rows = document.querySelectorAll('.reservation-row');
+
+        const noResults = document.getElementById('noReservationResults');
+
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+
+            const code = row.dataset.code;
+            const customer = row.dataset.customer;
+
+            if (code.includes(searchValue) || customer.includes(searchValue)) {
+
+                row.hidden = false;
+                visibleCount++;
+
+            } else {
+
+                row.hidden = true;
+
+            }
+
+        });
+
+        noResults.hidden = visibleCount !== 0;
+
+    });
+
+</script>
+
+{% endblock %}
